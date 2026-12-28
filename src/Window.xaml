@@ -1,0 +1,314 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Linecast" Width="978" Height="706" MinWidth="830" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Background="#101215" Foreground="#F3F6F7"
+        FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Mint" Color="#84F1BF"/>
+        <SolidColorBrush x:Key="Gray" Color="#A8B1BC"/>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2A2F36"/>
+            <Setter Property="Foreground" Value="#F3F6F7"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" CornerRadius="9" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.62"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.44"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Mint}"/>
+            <Setter Property="Padding" Value="0,3"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#121518"/>
+            <Setter Property="BorderBrush" Value="#373D45"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Outline" CornerRadius="8" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}"
+                                Background="{TemplateBinding Background}">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Outline" Property="BorderBrush" Value="{StaticResource Mint}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Outline" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{StaticResource Gray}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tab" CornerRadius="7" Background="Transparent" Padding="6,7">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="#31373D"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Tab" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Background" Value="#1B1E23"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#2B3036"/>
+        </Style>
+        <Style x:Key="Small" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Gray}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <Grid Margin="28,22,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,22" LastChildFill="False">
+            <Border Width="38" Height="38" Background="{StaticResource Mint}" CornerRadius="12">
+                <Path HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#10251C" StrokeThickness="3"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,9 V15 M7,4 V20 M12,1 V23 M17,6 V18 M22,9 V15"/>
+            </Border>
+            <TextBlock Text="Linecast" FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Margin="11,0,0,2"/>
+            <Border Width="1" Height="21" Background="#343A41" Margin="19,0"/>
+            <TextBlock Text="Текст песен в Discord" Foreground="{StaticResource Gray}" VerticalAlignment="Center"/>
+            <Button DockPanel.Dock="Right" Name="TrayButton" Background="#21252A" ToolTip="Свернуть в область уведомлений">
+                <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" VerticalAlignment="Center"/>
+                    <TextBlock Text="В трей" Margin="8,0,0,0"/></StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Right" Name="DemoButton" Background="#21252A" Margin="0,0,10,0"
+                    ToolTip="Тестовый текст без подключения к сети и Discord">
+                <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" VerticalAlignment="Center" Foreground="{StaticResource Mint}"/>
+                    <TextBlock Name="DemoText" Text="Демо" Margin="8,0,0,0"/></StackPanel>
+            </Button>
+        </DockPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="346"/>
+            </Grid.ColumnDefinitions>
+            <Grid MinHeight="555">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="234"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Border CornerRadius="18" BorderBrush="#2F504B" BorderThickness="1">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1C4036" Offset="0"/>
+                            <GradientStop Color="#172D2C" Offset=".53"/>
+                            <GradientStop Color="#1D2839" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid>
+                        <Canvas Name="WaveArea" Margin="0,23,0,0" IsHitTestVisible="False" ClipToBounds="True">
+                            <Viewbox Stretch="Fill" Width="{Binding ActualWidth, ElementName=WaveArea}"
+                                     Height="{Binding ActualHeight, ElementName=WaveArea}">
+                                <Canvas Name="Waves" Width="560" Height="308" ClipToBounds="True"/>
+                            </Viewbox>
+                        </Canvas>
+                        <Grid Margin="24,21,24,20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel LastChildFill="False">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Name="Dot" Width="7" Height="7" Fill="#93ACAB" Margin="0,0,9,0"/>
+                                    <TextBlock Name="PlayState" FontSize="12" FontWeight="Bold" Foreground="#B6D8CD" Text="ОЖИДАНИЕ" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock DockPanel.Dock="Right" Name="Origin" FontSize="13" Foreground="#B6D8CD" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="225"/>
+                            </DockPanel>
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,18">
+                                <TextBlock Name="Current" Text="Здесь появится текст" FontSize="30" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" TextAlignment="Center" Foreground="#F6FFFB"/>
+                                <TextBlock Name="TrackLabel" Text="Включите песню в Spotify и нажмите «Запустить»" Margin="0,12,0,0"
+                                    TextAlignment="Center" FontSize="15" Foreground="#C3D7D3" TextWrapping="Wrap" MaxHeight="48"
+                                    TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2">
+                                <Grid Name="Progress" Height="4">
+                                    <Border CornerRadius="2" Background="#36534F"/>
+                                    <Border Name="Elapsed" CornerRadius="2" Width="0" HorizontalAlignment="Left" Background="{StaticResource Mint}"/>
+                                </Grid>
+                                <DockPanel Margin="0,8,0,0" LastChildFill="False">
+                                    <TextBlock Name="Position" Foreground="#BCD8D2" FontSize="12" Text="0:00"/>
+                                    <TextBlock Name="Duration" Foreground="#BCD8D2" FontSize="12" Text="0:00" DockPanel.Dock="Right"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Name="PersonalPanel" Grid.Row="1" Style="{StaticResource Panel}" Margin="0,14,0,0" Padding="20,16" MinHeight="119">
+                    <StackPanel VerticalAlignment="Center">
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="Личный статус" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Name="CopyLine" Content="Копировать строку" Padding="13,8" FontSize="13"
+                                    Background="#224337" Foreground="{StaticResource Mint}" IsEnabled="False"/>
+                        </DockPanel>
+                        <CheckBox Name="AutoStatus" Foreground="#DEE5E7" Margin="0,9,0,0" VerticalContentAlignment="Center" Cursor="Hand">
+                            <TextBlock Margin="4,0,0,0" Text="Автообновление без RPC (тест)"/>
+                        </CheckBox>
+                        <StackPanel Name="TokenArea" Visibility="Collapsed" Margin="0,8,0,0">
+                            <TextBlock Text="Токен тестового аккаунта Discord · только на время запуска" Style="{StaticResource Small}"/>
+                            <PasswordBox Name="SessionToken" Margin="0,5,0,0" Padding="8,6" Background="#121518" Foreground="White"
+                                         BorderBrush="#414953" CaretBrush="White" MaxLength="512"/>
+                        </StackPanel>
+                        <TextBlock Name="CopyHint" Margin="0,9,0,0" Style="{StaticResource Small}" LineHeight="19"/>
+                    </StackPanel>
+                </Border>
+                <Border Name="ActivityPanel" Visibility="Collapsed" Grid.Row="1" Style="{StaticResource Panel}" Margin="0,14,0,0" Padding="20,16">
+                    <StackPanel>
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Text="Активность в Discord" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock DockPanel.Dock="Right" Name="Badge" Style="{StaticResource Small}" Text="Предпросмотр" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Width="50" Height="50" CornerRadius="12" Background="#353452">
+                                <Path Data="M3,12 V20 M9,6 V26 M15,2 V30 M21,10 V22 M27,13 V19"
+                                      StrokeThickness="3.5" Stroke="#B8B4FF" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Name="Details" Text="Текущая строка песни" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Name="State" Text="Название трека и исполнитель" Foreground="{StaticResource Gray}" Margin="0,3,0,0"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Panel}" Margin="0,14,0,0" Padding="19,15">
+                    <DockPanel LastChildFill="False">
+                        <Button Name="LrcFile" DockPanel.Dock="Right" Content="Открыть LRC" FontSize="13" Padding="11,8"
+                                ToolTip="Использовать свой файл с таймкодами для текущего трека" IsEnabled="False"/>
+                        <TextBlock Text="Сдвиг текста" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,13,0"/>
+                        <Button Name="Later" Content="−" Width="32" Padding="0,5" FontSize="16" ToolTip="Показывать на полсекунды позже"/>
+                        <Button Name="Offset" Content="0,0 с" Width="65" Padding="0,5" Background="Transparent" ToolTip="Сбросить сдвиг"/>
+                        <Button Name="Earlier" Content="+" Width="32" Padding="0,5" FontSize="16" ToolTip="Показывать на полсекунды раньше"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="21,18">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel>
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Style="{StaticResource Heading}" Text="Spotify"/>
+                            <Button DockPanel.Dock="Right" Name="SpotifyPortal" Style="{StaticResource LinkButton}" Content="Создать приложение  ↗"
+                                    Visibility="Collapsed"/>
+                        </DockPanel>
+                        <Border Background="#111417" CornerRadius="10" Padding="4" Margin="0,12,0,0">
+                            <UniformGrid Columns="2" Name="Modes">
+                                <RadioButton Name="LocalMode" Content="На этом ПК" IsChecked="True"/>
+                                <RadioButton Name="CloudMode" Content="Аккаунт"/>
+                            </UniformGrid>
+                        </Border>
+                        <TextBlock Name="LocalHint" Style="{StaticResource Small}" Margin="0,12,0,0" LineHeight="19"
+                                   Text="Откройте Spotify для Windows. Программа определит песню через медиаплеер Windows."/>
+                        <StackPanel Name="AccountBox" Visibility="Collapsed" Margin="0,10,0,0">
+                            <StackPanel Name="AccountSetup">
+                                <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                                    <Button Name="CopyUri" DockPanel.Dock="Right" Content="Скопировать Redirect URI" Style="{StaticResource LinkButton}"/>
+                                    <TextBlock Style="{StaticResource Small}" Text="Client ID" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBox Name="ClientInput" ToolTip="Spotify Dashboard → ваше приложение → Settings → Client ID" MaxLength="64"/>
+                            </StackPanel>
+                            <Button Name="SignIn" Content="Войти в Spotify" Margin="0,9,0,0" Background="#224337" Foreground="{StaticResource Mint}"/>
+                            <TextBlock Name="LoginHint" Style="{StaticResource Small}" Margin="0,7,0,0" Text="Для Spotify Web API нужен Premium."/>
+                        </StackPanel>
+                        <Border Height="1" Background="#34383F" Margin="0,19,0,16"/>
+                        <DockPanel LastChildFill="False">
+                            <TextBlock Style="{StaticResource Heading}" Text="Discord"/>
+                            <Button DockPanel.Dock="Right" Name="DiscordPortal" Style="{StaticResource LinkButton}" Content="Создать приложение  ↗"/>
+                        </DockPanel>
+                        <StackPanel Name="DiscordSetup">
+                            <TextBlock Style="{StaticResource Small}" Text="Application ID" Margin="0,10,0,6"/>
+                            <TextBox Name="DiscordInput" MaxLength="32" ToolTip="Discord Developer Portal → General Information → Application ID"/>
+                        </StackPanel>
+                        <Border Background="#111417" CornerRadius="10" Padding="4" Margin="0,9,0,0">
+                            <UniformGrid Columns="2" Name="DiscordModes">
+                                <RadioButton Name="PersonalMode" Content="Личный статус" IsChecked="True"/>
+                                <RadioButton Name="ShareDiscord" Content="Активность RPC"/>
+                            </UniformGrid>
+                        </Border>
+                        <CheckBox Name="AllLines" Visibility="Collapsed" Foreground="#DEE5E7" IsChecked="True"
+                                  Margin="0,10,0,0" VerticalContentAlignment="Center" Cursor="Hand"
+                                  ToolTip="По порядку, без замены неотправленных строк. При задержке возможна рассинхронизация.">
+                            <TextBlock Margin="4,0,0,0" Text="Синхронизация по таймкодам"/>
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Small}" Name="DiscordHint" Margin="0,7,0,0" MaxHeight="54"
+                                   TextTrimming="CharacterEllipsis" Text="Без ID работает только предпросмотр."/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Margin="0,15,0,0">
+                        <DockPanel Name="FolderBox" LastChildFill="False" Visibility="Collapsed">
+                            <Button Name="FolderChoose" Style="{StaticResource LinkButton}" Content="Выбрать папку с LRC"/>
+                            <Button Name="FolderClear" Style="{StaticResource LinkButton}" Content="Сбросить" DockPanel.Dock="Right" Visibility="Collapsed"/>
+                        </DockPanel>
+                        <CheckBox Name="SearchOnline" IsChecked="True" Foreground="#DEE5E7" VerticalContentAlignment="Center" Cursor="Hand">
+                            <TextBlock Margin="4,0,0,0" Text="Искать текст в LRCLIB"/>
+                        </CheckBox>
+                        <TextBlock Name="Privacy" Style="{StaticResource Small}" Margin="0,6,0,12" Text="Для поиска отправляются название, исполнитель, альбом и длина трека."/>
+                        <Button Name="StartButton" Background="{StaticResource Mint}" Foreground="#10251C" FontSize="16" Height="45" Content="Запустить"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+    </ScrollViewer>
+</Window>
