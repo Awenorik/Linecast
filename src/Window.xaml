@@ -278,7 +278,7 @@
                             <Button DockPanel.Dock="Right" Name="DiscordPortal" Style="{StaticResource LinkButton}" Content="Создать приложение  ↗"/>
                         </DockPanel>
                         <StackPanel Name="DiscordSetup">
-                            <TextBlock Style="{StaticResource Small}" Text="Application ID" Margin="0,10,0,6"/>
+                            <TextBlock Style="{StaticResource Small}" Text="Ваш Application ID (Discord RPC)" Margin="0,10,0,6"/>
                             <TextBox Name="DiscordInput" MaxLength="32" ToolTip="Discord Developer Portal → General Information → Application ID"/>
                         </StackPanel>
                         <Border Background="#111417" CornerRadius="10" Padding="4" Margin="0,9,0,0">

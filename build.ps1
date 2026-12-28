@@ -70,19 +70,12 @@ function New-LinecastIcon {
 }
 
 New-LinecastIcon
-$appResources = @()
-if (Test-Path -LiteralPath 'src\DiscordApplication.txt') {
-    $appId = (Get-Content -LiteralPath 'src\DiscordApplication.txt' -Raw).Trim()
-    if ($appId -notmatch '\A[1-9][0-9]{16,19}\z') { throw 'Invalid Discord Application ID' }
-    $appResources += '/resource:src\DiscordApplication.txt,DiscordApplication.txt'
-}
+
 $output = if ($Stage) { 'build\Linecast.exe' } else { 'Linecast.exe' }
-& $csc @common @appResources /target:winexe /win32icon:build\Linecast.ico "/out:$output" @sources
+& $csc @common /target:winexe /win32icon:build\Linecast.ico "/out:$output" @sources
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if ($Test) {
-    # A fixture is embedded only in the test executable, never in the app.
-    Set-Content -LiteralPath 'build\TestId.txt' -Value '123456789012345678' -Encoding ASCII
-    & $csc @common /resource:build\TestId.txt,DiscordApplication.txt /target:exe /main:Linecast.Tests /out:build\Tests.exe @sources tests\Tests.cs
+    & $csc @common /target:exe /main:Linecast.Tests /out:build\Tests.exe @sources tests\Tests.cs
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & .\build\Tests.exe
     exit $LASTEXITCODE

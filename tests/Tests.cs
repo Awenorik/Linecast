@@ -498,10 +498,18 @@ namespace Linecast
             entry.Password = "dummy.test";
             share.IsChecked = true;
             Check(entry.Password == "" && auto.IsChecked == false, "clear session input on RPC switch");
-            Check(controller.DiscordApplicationId == "123456789012345678" &&
-                ((FrameworkElement)window.FindName("DiscordSetup")).Visibility == Visibility.Collapsed &&
-                ((FrameworkElement)window.FindName("DiscordPortal")).Visibility == Visibility.Collapsed,
-                "embedded ID without manual setup");
+            Check(controller.DiscordApplicationId == "222222222222222222" &&
+                ((FrameworkElement)window.FindName("DiscordSetup")).Visibility == Visibility.Visible &&
+                ((FrameworkElement)window.FindName("DiscordPortal")).Visibility == Visibility.Visible,
+                "RPC shows saved user ID and portal link");
+            var rpcId = (TextBox)window.FindName("DiscordInput");
+            rpcId.Text = "";
+            Check(controller.DiscordApplicationId == "", "blank RPC ID is preview only");
+            rpcId.Text = " 333333333333333333 ";
+            Check(controller.DiscordApplicationId == "333333333333333333", "new user-entered RPC ID is authoritative");
+            Check(new Preferences().DiscordId == null, "fresh settings have no default RPC ID");
+            Check(!System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("DiscordApplication.txt"),
+                "no embedded application ID");
             Render(window, "rpc");
             ((RadioButton)window.FindName("PersonalMode")).IsChecked = true;
             Check(controller.DiscordApplicationId == "", "return to personal mode without IPC");

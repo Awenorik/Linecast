@@ -67,7 +67,7 @@ namespace Linecast
         private readonly RadioButton shareDiscord;
         private string currentLine;
         private long copiedUntil;
-        private readonly string embeddedId;
+
         private readonly Brush mint, muted;
         private CancellationTokenSource login, session, lookup;
         private Forms.NotifyIcon tray;
@@ -117,15 +117,7 @@ namespace Linecast
             autoStatus.Unchecked += (s, e) => { sessionToken.Clear(); Render(); };
             shareDiscord = Element<RadioButton>("ShareDiscord");
             shareDiscord.IsChecked = prefs.PublishActivity;
-            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("DiscordApplication.txt"))
-            {
-                if (stream != null)
-                using (var reader = new System.IO.StreamReader(stream))
-                {
-                    var value = reader.ReadToEnd().Trim();
-                    if (ValidDiscord(value)) embeddedId = value;
-                }
-            }
+
             shareDiscord.Checked += (s, e) => { autoStatus.IsChecked = false; Render(); };
             shareDiscord.Unchecked += (s, e) => Render();
             Btn("CopyLine").Click += (s, e) => {
@@ -175,6 +167,7 @@ namespace Linecast
             };
             timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(160) };
             timer.Tick += (s, e) => Render();
+            discordInput.TextChanged += (s, e) => Render();
             Controls();
             Render();
         }
@@ -347,7 +340,7 @@ namespace Linecast
             get
             {
                 if (shareDiscord.IsChecked != true) return "";
-                return embeddedId ?? discordInput.Text.Trim();
+                return discordInput.Text.Trim();
             }
         }
 
@@ -559,8 +552,8 @@ namespace Linecast
             Element<Border>("Elapsed").Width = total > 0 ? Element<Grid>("Progress").ActualWidth * pos / total : 0;
             Btn("LrcFile").IsEnabled = Running && song != null;
             bool rpc = shareDiscord.IsChecked == true;
-            Visible("DiscordSetup", rpc && embeddedId == null);
-            Visible("DiscordPortal", rpc && embeddedId == null);
+            Visible("DiscordSetup", rpc);
+            Visible("DiscordPortal", rpc);
             Visible("PersonalPanel", !rpc);
             Visible("ActivityPanel", rpc);
             bool automatic = !rpc && !demo && autoStatus.IsChecked == true;
@@ -621,7 +614,7 @@ namespace Linecast
             Label("State").ToolTip = Label("State").Text;
             Label("DiscordHint").Text = discord != null ? discord.Status :
                 demo ? "Демо ничего не отправляет в Discord." :
-                embeddedId == null ? "Без ID работает только предпросмотр." :
+                String.IsNullOrWhiteSpace(discordInput.Text) ? "Введите свой Application ID. Без ID работает только предпросмотр." :
                 "Автоматически обновляет активность «Слушает» в Discord для Windows.";
         }
 
