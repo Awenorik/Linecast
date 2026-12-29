@@ -20,7 +20,7 @@ namespace Linecast
     internal static class Tests
     {
         private static int count;
-        private static void Check(bool success, string title)
+        internal static void Check(bool success, string title)
         {
             if (!success) throw new Exception("Test failed: " + title);
             count++;
@@ -39,6 +39,8 @@ namespace Linecast
                 AllLinesMode().GetAwaiter().GetResult();
                 Local().GetAwaiter().GetResult();
                 FakeDiscord().GetAwaiter().GetResult();
+                ArtworkTests.Run().GetAwaiter().GetResult();
+                CoverAmbiguityTests.Run();
                 Interface();
                 Console.WriteLine("Passed {0} checks", count);
                 return 0;
@@ -92,7 +94,7 @@ namespace Linecast
             Check(settings.Refresh() == null, "local sign out");
         }
 
-        private sealed class MockHttp : HttpMessageHandler
+        internal sealed class MockHttp : HttpMessageHandler
         {
             public readonly Queue<HttpResponseMessage> Responses = new Queue<HttpResponseMessage>();
             public readonly List<string> Calls = new List<string>();
@@ -463,7 +465,7 @@ namespace Linecast
             }
         }
 
-        private static async Task<Packet> Read(Stream stream, int timeout = 3300)
+        internal static async Task<Packet> Read(Stream stream, int timeout = 3300)
         {
             var read = Packet.Read(stream);
             if (await Task.WhenAny(read, Task.Delay(timeout)) != read) throw new Exception("test IPC timed out");
@@ -511,6 +513,16 @@ namespace Linecast
             Check(!System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("DiscordApplication.txt"),
                 "no embedded application ID");
             Render(window, "rpc");
+            controller.ToggleDemo();
+            Render(window, "rpc-demo");
+            Check(((TextBlock)window.FindName("RpcArtworkPlaceholder")).Visibility == Visibility.Collapsed, "demo has RPC artwork");
+            var cover = (CheckBox)window.FindName("ShowCover");
+            cover.IsChecked = false;
+            cover.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(((TextBlock)window.FindName("RpcArtworkPlaceholder")).Visibility == Visibility.Visible, "cover switch hides preview");
+            cover.IsChecked = true;
+            cover.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            controller.ToggleDemo();
             ((RadioButton)window.FindName("PersonalMode")).IsChecked = true;
             Check(controller.DiscordApplicationId == "", "return to personal mode without IPC");
             ((RadioButton)window.FindName("CloudMode")).IsChecked = true;
@@ -518,19 +530,22 @@ namespace Linecast
             Check(((FrameworkElement)window.FindName("AccountSetup")).Visibility == Visibility.Visible, "account panel");
             Check(((FrameworkElement)window.FindName("SearchOnline")).Visibility == Visibility.Collapsed &&
                 ((FrameworkElement)window.FindName("FolderBox")).Visibility == Visibility.Visible, "account uses local files only");
+            share.IsChecked = true;
+            Render(window, "account-rpc");
+            Render(window, "compact", 884, 600);
             ((RadioButton)window.FindName("LocalMode")).IsChecked = true;
             Check(((FrameworkElement)window.FindName("AccountBox")).Visibility == Visibility.Collapsed, "return to desktop mode");
             app.Shutdown();
         }
 
-        private static void Render(Window window, string name)
+        private static void Render(Window window, string name, int width = 1040, int height = 782)
         {
             var panel = (FrameworkElement)window.Content;
-            var size = new Size(960, 664);
+            var size = new Size(width, height);
             panel.Measure(size);
             panel.Arrange(new Rect(size));
             panel.UpdateLayout();
-            var target = new RenderTargetBitmap(960, 664, 96, 96, PixelFormats.Pbgra32);
+            var target = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
             var bg = new DrawingVisual();
             using (var canvas = bg.RenderOpen()) canvas.DrawRectangle(window.Background, null, new Rect(size));
             target.Render(bg);

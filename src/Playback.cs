@@ -18,7 +18,7 @@ namespace Linecast
 
     internal sealed class Track
     {
-        public string Id, Title, Artist, Album;
+        public string Id, Title, Artist, Album, CoverUrl;
         public int Duration, Progress;
         public long Sample;
         public bool Playing, FromAccount;
@@ -40,13 +40,19 @@ namespace Linecast
         }
 
         internal sealed class Named { public string name { get; set; } }
+        internal sealed class ImageInfo { public string url { get; set; } }
+        internal sealed class AlbumInfo
+        {
+            public string name { get; set; }
+            public ImageInfo[] images { get; set; }
+        }
         internal sealed class Song
         {
             public string type { get; set; }
             public string id { get; set; }
             public string name { get; set; }
             public int duration_ms { get; set; }
-            public Named album { get; set; }
+            public AlbumInfo album { get; set; }
             public Named[] artists { get; set; }
         }
         internal sealed class Now
@@ -64,10 +70,15 @@ namespace Linecast
             if (song == null || song.type != "track" || now.currently_playing_type != "track" ||
                 !now.progress_ms.HasValue || song.duration_ms <= 0 ||
                 String.IsNullOrWhiteSpace(song.name) || song.artists == null ||
-                song.artists.Length == 0 || String.IsNullOrWhiteSpace(song.artists[0].name)) return null;
+                song.artists.Length == 0 || song.artists[0] == null ||
+                String.IsNullOrWhiteSpace(song.artists[0].name)) return null;
+            // Spotify returns the largest album image first.
+            var images = song.album == null ? null : song.album.images;
             return new Track {
                 FromAccount = true, Id = song.id, Artist = song.artists[0].name, Title = song.name,
                 Album = song.album == null ? "" : song.album.name ?? "",
+                CoverUrl = images == null ? null : images.Where(i => i != null)
+                    .Select(i => i.url).FirstOrDefault(CoverArt.IsSpotify),
                 Duration = song.duration_ms, Playing = now.is_playing,
                 Progress = now.progress_ms.Value, Sample = sampledAt
             };

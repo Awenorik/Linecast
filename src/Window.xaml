@@ -1,14 +1,56 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Linecast" Width="978" Height="706" MinWidth="830" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Background="#101215" Foreground="#F3F6F7"
+        Title="Linecast · 0.0.3" Width="1060" Height="824" MinWidth="900" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Background="#101117" Foreground="#F3F6F7"
         FontFamily="Segoe UI" FontSize="14" TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True">
     <Window.Resources>
+        <DrawingBrush x:Key="DemoArtwork" Stretch="UniformToFill">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Geometry="M0,0 H200 V200 H0 Z">
+                        <GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#26294F" Offset="0"/>
+                            <GradientStop Color="#AA83B0" Offset=".55"/>
+                            <GradientStop Color="#344562" Offset="1"/>
+                        </LinearGradientBrush></GeometryDrawing.Brush>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#F6D6B2"><GeometryDrawing.Geometry><EllipseGeometry Center="137,63" RadiusX="28" RadiusY="28"/></GeometryDrawing.Geometry></GeometryDrawing>
+                    <GeometryDrawing Brush="#70668D" Geometry="M0,116 L45,66 100,126 152,92 200,126 V200 H0 Z"/>
+                    <GeometryDrawing Brush="#353D64" Geometry="M0,145 L64,103 124,153 200,111 V200 H0 Z"/>
+                    <GeometryDrawing Brush="#232D4F" Geometry="M0,168 L75,140 124,161 200,136 V200 H0 Z"/>
+                    <GeometryDrawing Brush="#90BEBB" Geometry="M84,172 L152,172 142,174 90,174 Z M64,183 L161,183 170,185 57,185 Z M93,193 L139,193 145,195 88,195 Z"/>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#DFE1ED"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Name="Switch" Height="18" CornerRadius="9" Background="#414456" VerticalAlignment="Center">
+                            <Ellipse Name="Thumb" Width="12" Height="12" Fill="#CCD0DE" HorizontalAlignment="Left" Margin="3,0"/>
+                        </Border>
+                        <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Switch" Property="Background" Value="#84F1BF"/>
+                            <Setter TargetName="Thumb" Property="Fill" Value="#15372C"/>
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Switch" Property="BorderBrush" Value="White"/><Setter TargetName="Switch" Property="BorderThickness" Value="1"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
         <SolidColorBrush x:Key="Mint" Color="#84F1BF"/>
         <SolidColorBrush x:Key="Gray" Color="#A8B1BC"/>
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#2A2F36"/>
+            <Setter Property="Background" Value="#2C3044"/>
             <Setter Property="Foreground" Value="#F3F6F7"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -43,7 +85,7 @@
         </Style>
         <Style TargetType="TextBox">
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#121518"/>
+            <Setter Property="Background" Value="#11131D"/>
             <Setter Property="BorderBrush" Value="#373D45"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="CaretBrush" Value="White"/>
@@ -79,7 +121,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Tab" Property="Background" Value="#31373D"/>
+                                <Setter TargetName="Tab" Property="Background" Value="#37334E"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -95,9 +137,9 @@
         </Style>
         <Style x:Key="Panel" TargetType="Border">
             <Setter Property="CornerRadius" Value="18"/>
-            <Setter Property="Background" Value="#1B1E23"/>
+            <Setter Property="Background" Value="#191B26"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#2B3036"/>
+            <Setter Property="BorderBrush" Value="#2D3042"/>
         </Style>
         <Style x:Key="Small" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource Gray}"/>
@@ -122,12 +164,15 @@
             </Border>
             <TextBlock Text="Linecast" FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Margin="11,0,0,2"/>
             <Border Width="1" Height="21" Background="#343A41" Margin="19,0"/>
-            <TextBlock Text="Текст песен в Discord" Foreground="{StaticResource Gray}" VerticalAlignment="Center"/>
-            <Button DockPanel.Dock="Right" Name="TrayButton" Background="#21252A" ToolTip="Свернуть в область уведомлений">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Музыка в твоём профиле" Foreground="#D7D5E8"/>
+                <TextBlock Text="LINECAST  /  0.0.3" FontSize="10" Foreground="#9693AF" Margin="0,3,0,0"/>
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Name="TrayButton" Background="#202330" ToolTip="Свернуть в область уведомлений">
                 <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE896;" VerticalAlignment="Center"/>
                     <TextBlock Text="В трей" Margin="8,0,0,0"/></StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Name="DemoButton" Background="#21252A" Margin="0,0,10,0"
+            <Button DockPanel.Dock="Right" Name="DemoButton" Background="#202330" Margin="0,0,10,0"
                     ToolTip="Тестовый текст без подключения к сети и Discord">
                 <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" VerticalAlignment="Center" Foreground="{StaticResource Mint}"/>
                     <TextBlock Name="DemoText" Text="Демо" Margin="8,0,0,0"/></StackPanel>
@@ -139,22 +184,22 @@
                 <ColumnDefinition Width="18"/>
                 <ColumnDefinition Width="346"/>
             </Grid.ColumnDefinitions>
-            <Grid MinHeight="555">
+            <Grid MinHeight="650">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="*" MinHeight="234"/>
+                    <RowDefinition Height="*" MinHeight="340"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <Border CornerRadius="18" BorderBrush="#2F504B" BorderThickness="1">
+                <Border CornerRadius="18" BorderBrush="#514566" BorderThickness="1">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1C4036" Offset="0"/>
-                            <GradientStop Color="#172D2C" Offset=".53"/>
-                            <GradientStop Color="#1D2839" Offset="1"/>
+                            <GradientStop Color="#35304D" Offset="0"/>
+                            <GradientStop Color="#24283D" Offset=".53"/>
+                            <GradientStop Color="#182F34" Offset="1"/>
                         </LinearGradientBrush>
                     </Border.Background>
                     <Grid>
-                        <Canvas Name="WaveArea" Margin="0,23,0,0" IsHitTestVisible="False" ClipToBounds="True">
+                        <Canvas Name="WaveArea" Opacity=".45" Margin="0,23,0,0" IsHitTestVisible="False" ClipToBounds="True">
                             <Viewbox Stretch="Fill" Width="{Binding ActualWidth, ElementName=WaveArea}"
                                      Height="{Binding ActualHeight, ElementName=WaveArea}">
                                 <Canvas Name="Waves" Width="560" Height="308" ClipToBounds="True"/>
@@ -174,11 +219,23 @@
                                 <TextBlock DockPanel.Dock="Right" Name="Origin" FontSize="13" Foreground="#B6D8CD" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis" MaxWidth="225"/>
                             </DockPanel>
-                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,18">
+                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,20,0,20">
+                                <Grid Margin="0,0,0,24">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="112"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Name="MainArtwork" Width="112" Height="112" CornerRadius="12" Background="#34364F">
+                                        <TextBlock Name="MainArtworkPlaceholder" Text="♫" Foreground="#B4ADD8" FontSize="48" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="ТВОЯ МУЗЫКА" Foreground="#B8AFD5" FontSize="10" FontWeight="SemiBold"/>
+                                        <TextBlock Name="SongTitle" Text="В ожидании трека" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="64" TextTrimming="CharacterEllipsis" Margin="0,7,0,5"/>
+                                        <TextBlock Name="SongArtist" Text="Открой Spotify и включи музыку" Foreground="#BCC1D3" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Name="CoverHint" Foreground="#9FA9BF" FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
                                 <TextBlock Name="Current" Text="Здесь появится текст" FontSize="30" FontWeight="SemiBold"
-                                           TextWrapping="Wrap" TextAlignment="Center" Foreground="#F6FFFB"/>
+                                           TextWrapping="Wrap" TextAlignment="Left" Foreground="#F6FFFB"/>
                                 <TextBlock Name="TrackLabel" Text="Включите песню в Spotify и нажмите «Запустить»" Margin="0,12,0,0"
-                                    TextAlignment="Center" FontSize="15" Foreground="#C3D7D3" TextWrapping="Wrap" MaxHeight="48"
+                                    TextAlignment="Left" FontSize="13" Foreground="#C3D7D3" TextWrapping="Wrap" MaxHeight="48"
                                     TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                             <StackPanel Grid.Row="2">
@@ -206,7 +263,7 @@
                         </CheckBox>
                         <StackPanel Name="TokenArea" Visibility="Collapsed" Margin="0,8,0,0">
                             <TextBlock Text="Токен тестового аккаунта Discord · только на время запуска" Style="{StaticResource Small}"/>
-                            <PasswordBox Name="SessionToken" Margin="0,5,0,0" Padding="8,6" Background="#121518" Foreground="White"
+                            <PasswordBox Name="SessionToken" Margin="0,5,0,0" Padding="8,6" Background="#11131D" Foreground="White"
                                          BorderBrush="#414953" CaretBrush="White" MaxLength="512"/>
                         </StackPanel>
                         <TextBlock Name="CopyHint" Margin="0,9,0,0" Style="{StaticResource Small}" LineHeight="19"/>
@@ -220,12 +277,11 @@
                         </DockPanel>
                         <Grid Margin="0,14,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Border Width="50" Height="50" CornerRadius="12" Background="#353452">
-                                <Path Data="M3,12 V20 M9,6 V26 M15,2 V30 M21,10 V22 M27,13 V19"
-                                      StrokeThickness="3.5" Stroke="#B8B4FF" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Border Name="RpcArtwork" Width="68" Height="68" CornerRadius="10" Background="#353452">
+                                <TextBlock Name="RpcArtworkPlaceholder" Text="♫" Foreground="#B8B4FF" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="СЛУШАЕТ МУЗЫКУ" FontSize="10" Foreground="#A79EC7" Margin="0,0,0,5"/>
                                 <TextBlock Name="Details" Text="Текущая строка песни" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Name="State" Text="Название трека и исполнитель" Foreground="{StaticResource Gray}" Margin="0,3,0,0"
                                            TextTrimming="CharacterEllipsis"/>
@@ -249,11 +305,11 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <StackPanel>
                         <DockPanel LastChildFill="False">
-                            <TextBlock Style="{StaticResource Heading}" Text="Spotify"/>
+                            <TextBlock Style="{StaticResource Heading}" Text="Spotify" Foreground="{StaticResource Mint}"/>
                             <Button DockPanel.Dock="Right" Name="SpotifyPortal" Style="{StaticResource LinkButton}" Content="Создать приложение  ↗"
                                     Visibility="Collapsed"/>
                         </DockPanel>
-                        <Border Background="#111417" CornerRadius="10" Padding="4" Margin="0,12,0,0">
+                        <Border Background="#11131D" CornerRadius="10" Padding="4" Margin="0,12,0,0">
                             <UniformGrid Columns="2" Name="Modes">
                                 <RadioButton Name="LocalMode" Content="На этом ПК" IsChecked="True"/>
                                 <RadioButton Name="CloudMode" Content="Аккаунт"/>
@@ -274,14 +330,14 @@
                         </StackPanel>
                         <Border Height="1" Background="#34383F" Margin="0,19,0,16"/>
                         <DockPanel LastChildFill="False">
-                            <TextBlock Style="{StaticResource Heading}" Text="Discord"/>
+                            <TextBlock Style="{StaticResource Heading}" Text="Discord" Foreground="#C5B8FF"/>
                             <Button DockPanel.Dock="Right" Name="DiscordPortal" Style="{StaticResource LinkButton}" Content="Создать приложение  ↗"/>
                         </DockPanel>
                         <StackPanel Name="DiscordSetup">
                             <TextBlock Style="{StaticResource Small}" Text="Ваш Application ID (Discord RPC)" Margin="0,10,0,6"/>
                             <TextBox Name="DiscordInput" MaxLength="32" ToolTip="Discord Developer Portal → General Information → Application ID"/>
                         </StackPanel>
-                        <Border Background="#111417" CornerRadius="10" Padding="4" Margin="0,9,0,0">
+                        <Border Background="#11131D" CornerRadius="10" Padding="4" Margin="0,9,0,0">
                             <UniformGrid Columns="2" Name="DiscordModes">
                                 <RadioButton Name="PersonalMode" Content="Личный статус" IsChecked="True"/>
                                 <RadioButton Name="ShareDiscord" Content="Активность RPC"/>
@@ -292,6 +348,10 @@
                                   ToolTip="По порядку, без замены неотправленных строк. При задержке возможна рассинхронизация.">
                             <TextBlock Margin="4,0,0,0" Text="Синхронизация по таймкодам"/>
                         </CheckBox>
+                        <StackPanel Name="CoverSettings" Margin="0,13,0,0">
+                            <CheckBox Name="ShowCover" Content="Показывать обложку" IsChecked="True"/>
+                            <TextBlock Name="CoverPrivacy" Style="{StaticResource Small}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
                         <TextBlock Style="{StaticResource Small}" Name="DiscordHint" Margin="0,7,0,0" MaxHeight="54"
                                    TextTrimming="CharacterEllipsis" Text="Без ID работает только предпросмотр."/>
                     </StackPanel>

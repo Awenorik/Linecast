@@ -22,6 +22,7 @@ namespace Linecast
         private static readonly string FileName = Path.Combine(Folder, "preferences.json");
         public string DiscordId { get; set; }
         public bool PublishActivity { get; set; }
+        public bool HideCover { get; set; }
         public string ClientId { get; set; }
         public string ProtectedRefresh { get; set; }
         public bool UseAccount { get; set; }
@@ -69,7 +70,7 @@ namespace Linecast
             });
             client.Timeout = TimeSpan.FromSeconds(12);
             client.MaxResponseContentBufferSize = 2 * 1024 * 1024;
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Linecast/1.0 (Windows; personal desktop client)");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Linecast/0.0.3 (Windows; personal desktop client)");
             return client;
         }
 

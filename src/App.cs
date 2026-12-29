@@ -18,7 +18,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Linecast")]
 [assembly: AssemblyDescription("Текст песен в Discord")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("0.0.3.0")]
 
 namespace Linecast
 {
@@ -61,6 +61,11 @@ namespace Linecast
         private readonly TextBox discordInput, clientInput;
         private readonly RadioButton account;
         private readonly CheckBox online;
+        private readonly CheckBox showCover;
+        private CancellationTokenSource coverLookup;
+        private string coverUrl, coverMessage;
+        private Brush coverBrush;
+        private bool coverChanged;
         private readonly CheckBox autoStatus, allLines;
         private readonly PasswordBox sessionToken;
         private PersonalStatus personal;
@@ -115,11 +120,19 @@ namespace Linecast
             sessionToken = Element<PasswordBox>("SessionToken");
             autoStatus.Checked += (s, e) => Render();
             autoStatus.Unchecked += (s, e) => { sessionToken.Clear(); Render(); };
+            showCover = Element<CheckBox>("ShowCover");
+            showCover.IsChecked = !prefs.HideCover;
             shareDiscord = Element<RadioButton>("ShareDiscord");
             shareDiscord.IsChecked = prefs.PublishActivity;
 
             shareDiscord.Checked += (s, e) => { autoStatus.IsChecked = false; Render(); };
             shareDiscord.Unchecked += (s, e) => Render();
+            showCover.Click += (s, e) => {
+                coverChanged = true;
+                ClearCover();
+                if (Running && showCover.IsChecked == true && song != null) LoadCover(song, session.Token);
+                Render();
+            };
             Btn("CopyLine").Click += (s, e) => {
                 if (String.IsNullOrWhiteSpace(currentLine) || shareDiscord.IsChecked == true) return;
                 try
@@ -143,8 +156,8 @@ namespace Linecast
                 else if (demo) ToggleDemo();
                 else Begin();
             };
-            account.Checked += (s, e) => Controls();
-            account.Unchecked += (s, e) => Controls();
+            account.Checked += (s, e) => { Controls(); Render(); };
+            account.Unchecked += (s, e) => { Controls(); Render(); };
             online.Click += (s, e) => Controls();
             signIn.Click += async (s, e) => await AccountAction();
             demoButton.Click += (s, e) => ToggleDemo();
@@ -220,10 +233,11 @@ namespace Linecast
             bool offline = online.IsChecked != true;
             bool publish = shareDiscord.IsChecked == true;
             if (!force && prefs.UseAccount == Cloud && prefs.LocalOnly == offline && prefs.PublishActivity == publish &&
-                (prefs.DiscordId ?? "") == id && (prefs.ClientId ?? "") == client && !offsetChanged) return;
+                (prefs.DiscordId ?? "") == id && (prefs.ClientId ?? "") == client && !offsetChanged && !coverChanged) return;
             prefs.UseAccount = Cloud;
             prefs.LocalOnly = offline;
             prefs.PublishActivity = publish;
+            prefs.HideCover = showCover.IsChecked != true;
             prefs.DiscordId = id;
             prefs.ClientId = client;
             try { prefs.Save(); }
@@ -248,6 +262,7 @@ namespace Linecast
             allLines.IsEnabled = !busy;
             sessionToken.IsEnabled = !busy;
             online.IsEnabled = !busy;
+            showCover.IsEnabled = !stopping && login == null;
             Visible("SearchOnline", !Cloud);
             Visible("FolderBox", Cloud || online.IsChecked != true);
             bool folder = !String.IsNullOrEmpty(prefs.LyricsFolder);
@@ -424,6 +439,8 @@ namespace Linecast
             {
                 if (lookup != null) lookup.Cancel();
                 lyrics = null;
+                ClearCover();
+                if (item != null && showCover.IsChecked == true && shareDiscord.IsChecked == true) LoadCover(item, cancel);
             }
             if (item != null && item.Playing && lyrics == null)
             {
@@ -431,6 +448,47 @@ namespace Linecast
                 LoadLyrics(item, cancel);
             }
             Render();
+        }
+
+        private void ClearCover()
+        {
+            if (coverLookup != null) { coverLookup.Cancel(); coverLookup = null; }
+            coverUrl = null;
+            coverBrush = null;
+            coverMessage = null;
+        }
+
+        private async void LoadCover(Track item, CancellationToken cancel)
+        {
+            var request = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            coverLookup = request;
+            coverMessage = "Загружаю обложку…";
+            try
+            {
+                string url = await CoverArt.ResolveAsync(item, http, request.Token);
+                if (request.IsCancellationRequested || coverLookup != request || song == null || song.Key != item.Key) return;
+                coverUrl = url;
+                coverMessage = url == null ? "Обложка не найдена" : item.FromAccount ? "Обложка из Spotify" : "Обложка из Deezer";
+                var bitmap = url == null ? null : await CoverImageLoader.LoadAsync(url, http, request.Token);
+                if (request.IsCancellationRequested || coverLookup != request || song == null || song.Key != item.Key) return;
+                if (bitmap != null)
+                {
+                    var brush = new ImageBrush(bitmap) { Stretch = Stretch.Uniform };
+                    brush.Freeze();
+                    coverBrush = brush;
+                }
+                else if (url != null) coverMessage = "Предпросмотр обложки недоступен";
+            }
+            catch (OperationCanceledException) { }
+            catch (Exception)
+            {
+                if (coverLookup == request) coverMessage = "Не удалось загрузить обложку";
+            }
+            finally
+            {
+                if (coverLookup == request) coverLookup = null;
+                request.Dispose();
+            }
         }
 
         private async void LoadLyrics(Track item, CancellationToken cancel)
@@ -479,6 +537,7 @@ namespace Linecast
             personal = null;
             song = null;
             lyrics = null;
+            ClearCover();
             Controls();
             Render();
             if (client != null) await client.Stop();
@@ -494,6 +553,7 @@ namespace Linecast
 
         internal void ToggleDemo()
         {
+            ClearCover();
             demo = !demo;
             if (demo)
             {
@@ -535,7 +595,7 @@ namespace Linecast
                 !song.Playing ? "На паузе" : !playing ? "Смена трека…" :
                 line ?? (lyrics != null && lyrics.Available ? "♪" : song.Title);
             current.FontSize = current.Text.Length > 100 ? 19 : current.Text.Length > 45 ? 23 : 30;
-            current.MaxHeight = autoStatus.IsChecked == true && !Running ? 104 : 156;
+            current.MaxHeight = autoStatus.IsChecked == true && !Running ? 90 : 120;
             current.TextTrimming = TextTrimming.CharacterEllipsis;
             Label("TrackLabel").Text = song == null ?
                 (Running ? "" : "Включите песню в Spotify и нажмите «Запустить»") :
@@ -552,6 +612,17 @@ namespace Linecast
             Element<Border>("Elapsed").Width = total > 0 ? Element<Grid>("Progress").ActualWidth * pos / total : 0;
             Btn("LrcFile").IsEnabled = Running && song != null;
             bool rpc = shareDiscord.IsChecked == true;
+            Visible("CoverSettings", rpc);
+            Label("CoverPrivacy").Text = Cloud ? "Картинка текущего альбома из Spotify." :
+                "Для поиска в Deezer передаются название и исполнитель.";
+            Label("SongTitle").Text = song == null ? "В ожидании трека" : song.Title;
+            Label("SongArtist").Text = song == null ? "Открой Spotify и включи музыку" : song.Artist;
+            Label("CoverHint").Text = showCover.IsChecked != true ? "Обложка отключена" :
+                demo ? "Демонстрационная обложка" : coverMessage ?? "";
+            Brush artwork = showCover.IsChecked == true ?
+                (demo ? (Brush)View.Resources["DemoArtwork"] : coverBrush) : null;
+            Element<Border>("MainArtwork").Background = artwork ?? new SolidColorBrush(Color.FromRgb(52,54,79));
+            Visible("MainArtworkPlaceholder", artwork == null);
             Visible("DiscordSetup", rpc);
             Visible("DiscordPortal", rpc);
             Visible("PersonalPanel", !rpc);
@@ -600,10 +671,13 @@ namespace Linecast
                 Label("DiscordHint").Text = demo ? "Демо ничего не отправляет в Discord." : "Без RPC. Строку можно скопировать вручную или включить автообновление.";
                 return;
             }
-            var preview = playing ? Activity.Create(song, line, pos, lyrics == null ? null : lyrics.Caption) : null;
+            var preview = playing ? Activity.Create(song, line, pos, lyrics == null ? null : lyrics.Caption, showCover.IsChecked == true ? coverUrl : null) : null;
             if (discord != null) discord.Desired = preview;
             var ack = discord == null ? null : discord.Confirmed;
             var shown = discord == null ? preview : ack;
+            bool showRpcArt = artwork != null && (discord == null || (ack != null && song != null && ack.Key == song.Key && ack.CoverUrl == coverUrl && ack.CoverUrl != null));
+            Element<Border>("RpcArtwork").Background = showRpcArt ? artwork : new SolidColorBrush(Color.FromRgb(53,52,82));
+            Visible("RpcArtworkPlaceholder", !showRpcArt);
             Label("Badge").Text = discord == null ? "Предпросмотр" : ack != null ? "Отправлено" : "Не отправлено";
             Label("Badge").Foreground = ack == null ? muted : mint;
             Label("Details").Text = shown != null ? shown.Details : !Running ? "Текущая строка песни" :
@@ -655,6 +729,7 @@ namespace Linecast
             timer.Stop();
             if (Running) await Stop();
             while (stopping) await Task.Delay(50);
+            ClearCover();
             http.Dispose();
             canClose = true;
             await View.Dispatcher.InvokeAsync(new Action(View.Close));

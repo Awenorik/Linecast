@@ -75,7 +75,7 @@ $output = if ($Stage) { 'build\Linecast.exe' } else { 'Linecast.exe' }
 & $csc @common /target:winexe /win32icon:build\Linecast.ico "/out:$output" @sources
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 if ($Test) {
-    & $csc @common /target:exe /main:Linecast.Tests /out:build\Tests.exe @sources tests\Tests.cs
+    & $csc @common /target:exe /main:Linecast.Tests /out:build\Tests.exe @sources @(Get-ChildItem -LiteralPath tests -Filter '*.cs' | ForEach-Object FullName)
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & .\build\Tests.exe
     exit $LASTEXITCODE
